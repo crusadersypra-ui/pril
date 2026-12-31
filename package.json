@@ -1,0 +1,38 @@
+{
+  "name": "productionorders-apps",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProductionOrders desktop and Android wrappers",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start:desktop": "electron .",
+    "build:win": "electron-builder --win nsis portable",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.productionorders.desktop",
+    "productName": "ProductionOrders",
+    "directories": { "output": "release" },
+    "files": ["desktop/**/*", "www/**/*", "package.json"],
+    "win": {
+      "target": ["nsis", "portable"],
+      "artifactName": "ProductionOrders-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
