@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Учёт заявок и сырья</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#172338;--muted:#66758b;--line:#dce4ef;--blue:#2459c5;--blue2:#eaf0ff;--red:#b42318;--green:#16834a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Segoe UI,Arial,sans-serif}header{background:#14294b;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}header h1{font-size:20px;margin:0}header small{color:#c5d3eb}.layout{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 70px)}nav{background:#fff;border-right:1px solid var(--line);padding:15px}.navbtn{display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px;border-radius:8px;margin:3px 0;color:#30415c;cursor:pointer;font-size:14px}.navbtn.active,.navbtn:hover{background:var(--blue2);color:var(--blue);font-weight:600}main{padding:24px;max-width:1500px;width:100%;margin:auto}.page{display:none}.page.active{display:block}.title{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.title h2{margin:0;font-size:22px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #20385808}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat{font-size:25px;font-weight:700;margin-top:5px}.muted{color:var(--muted)}button{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 13px;border-radius:7px;font:inherit}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.danger{color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}input,select{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;font:inherit;color:var(--ink)}label{display:block;font-weight:600;margin-bottom:5px}.field{margin-bottom:12px}table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:#53647c;background:#f7f9fc}td.actions{white-space:nowrap}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:9px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>.field{flex:1;min-width:170px}.empty{padding:25px;text-align:center;color:var(--muted)}.hint{background:#f0f5ff;border:1px solid #d6e3ff;padding:12px;border-radius:8px;color:#334b78}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.subhead{font-weight:700;margin:16px 0 10px}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#edf2f8;font-size:12px}.modal{position:fixed;inset:0;background:#14223888;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.open{display:flex}.dialog{background:#fff;border-radius:12px;padding:20px;width:min(680px,100%);max-height:92vh;overflow:auto}.dialog h3{margin:0 0 16px}.dialogfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.detailline{display:grid;grid-template-columns:minmax(0,2fr) 90px 110px auto;gap:8px;margin:8px 0}.right{text-align:right}.small{font-size:12px}.report{background:white;padding:24px}.report h2{text-align:center}.reportmeta{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:20px 0}.total{font-weight:700}.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px}.navbtn{white-space:nowrap;width:auto}.navbtn{padding:9px}main{padding:14px}.detailline{grid-template-columns:1fr 100px auto}}
+
+/* Дополнительная адаптация для смартфонов */
+html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{width:100%;max-width:100%;overflow-x:hidden}
+.layout,main,.page,.card,.field{min-width:0;max-width:100%}
+img,svg{max-width:100%;height:auto}
+input,select,button{max-width:100%}
+button,input,select{touch-action:manipulation}
+@media(max-width:760px){
+  header{padding:12px 14px;gap:8px;align-items:flex-start}
+  header h1{font-size:18px;line-height:1.25}
+  header small{display:block;line-height:1.35;margin-top:3px}
+  #dbstatus{font-size:11px;max-width:110px;text-align:right;overflow-wrap:anywhere}
+  .layout{display:flex;flex-direction:column;min-height:0}
+  nav{position:sticky;top:0;z-index:4;display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;max-width:100%;padding:7px;background:#fff;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .navbtn{display:inline-flex;align-items:center;flex:0 0 auto;width:auto;margin:0;padding:10px 12px;font-size:13px;white-space:nowrap}
+  main{width:100%;max-width:100%;margin:0;padding:11px}
+  .title{align-items:flex-start;gap:9px;margin-bottom:12px}
+  .title h2{font-size:20px;line-height:1.25}
+  .title button{flex:0 0 auto}
+  .card{padding:12px;margin-bottom:11px;border-radius:10px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .stat{font-size:22px}
+  .row{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .row>.field{width:100%;min-width:0;flex:1 1 auto}
+  .field{width:100%;min-width:0}
+  .detailline{grid-template-columns:minmax(0,1fr) 75px 85px;gap:7px}
+  .detailline button{grid-column:1/-1;justify-self:start}
+  .toolbar{gap:7px}
+  .toolbar button{flex:1 1 145px;min-height:42px}
+  .tablewrap{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .tablewrap table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+  th,td{padding:8px 7px;font-size:12px;white-space:normal}
+  td.actions{white-space:nowrap}
+  .empty{padding:18px 10px}
+  .modal{align-items:flex-end;padding:0;}
+  .dialog{width:100%;max-width:100%;max-height: min(92dvh, 900px);max-height: min(92vh, 900px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:16px 13px calc(14px + env(safe-area-inset-bottom));}
+  .dialog h3{font-size:18px;line-height:1.3}
+  .dialogfoot{position:sticky;bottom:-14px;background:#fff;padding:10px 0 2px;flex-wrap:wrap;z-index:1}
+  .dialogfoot button{flex:1 1 120px;min-height:44px}
+  input,select{min-height:42px;font-size:16px;padding:10px}
+  button{min-height:40px}
+  .report{padding:12px;overflow-wrap:anywhere}
+  .reportmeta{display:block;margin:12px 0}
+  .reportmeta>*{margin:5px 0}
+}
+@media(max-width:380px){
+  main{padding:8px}
+  .card{padding:10px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .detailline{grid-template-columns:minmax(0,1fr) 68px 76px}
+  .navbtn{padding:9px 10px;font-size:12px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .modal{align-items:flex-start;padding:6px}
+  .dialog{max-height:96vh;border-radius:12px}
+}
+
+@media print{body{background:#fff}.no-print,header,nav,.title,.card:not(.printable){display:none!important}.layout{display:block}main{padding:0;max-width:none}.page{display:none!important}#reports{display:block!important}.printable{border:0;box-shadow:none;padding:0}.report{padding:0}button{display:none!important}}
+
+/* === Визуальная тема «ДЕЛА КОПЧЁНЫЕ» === */
+:root{
+ --bg:#ead9c3;--panel:#f7ead8;--ink:#3b1012;--muted:#886d5c;
+ --line:#c9a98c;--blue:#641b20;--blue2:#ead1b7;--red:#9c2925;--green:#49613b;
+ --wine:#3b090d;--wine2:#57151b;--cream:#f4dfc2;--gold:#c49a68;--paper:#f2e1ca;
+}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:Georgia,"Times New Roman",serif;background-image:radial-gradient(ellipse at 12% 5%,#fff7e833,transparent 42%),linear-gradient(135deg,#ead9c3,#dfc7aa)}
+.brand-header{
+ position:relative;overflow:hidden;min-height:118px;padding:18px clamp(15px,4vw,48px);
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ color:var(--cream);background:linear-gradient(115deg,#300609,#541219 58%,#36090d);
+ border-bottom:5px solid #b58a5c;box-shadow:0 5px 18px #2c090d30
+}
+.brand-header:after{content:"";position:absolute;right:-40px;top:-95px;width:290px;height:290px;border:1px solid #e6c9a322;border-radius:50%;box-shadow:0 0 0 13px #e6c9a20b,0 0 0 28px #e6c9a208;pointer-events:none}
+.brand-lockup{display:flex;align-items:center;gap:16px;position:relative;z-index:1}
+.brand-mark{width:74px;height:74px;flex:0 0 74px;border:2px solid #d8b68f;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:0;color:#f2d9b9;position:relative;font-size:27px;box-shadow:inset 0 0 0 5px #f2d9b918}
+.brand-mark span:first-child{font-size:31px;transform:translateX(4px)}
+.brand-mark span:last-child{font-size:23px;transform:translateX(-3px) rotate(-20deg)}
+.brand-mark i{position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);font-style:normal;color:#d2a878;font-size:14px}
+.brand-header h1{font-family:Georgia,serif;font-size:clamp(22px,3vw,34px);font-weight:900;letter-spacing:.045em;margin:0;color:#f3dfc5;text-shadow:1px 2px #160305}
+.brand-header small{display:block;color:#d8b894;letter-spacing:.22em;font-size:10px;font-weight:bold;margin-top:4px}
+.brand-caption{font:11px Segoe UI,Arial,sans-serif;color:#c7a88a;margin-top:8px}
+.status-wrap{position:relative;z-index:1;color:#e8d2b7!important;display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#91a46a;box-shadow:0 0 0 3px #91a46a25}
+.layout{grid-template-columns:238px minmax(0,1fr);background:transparent}
+nav{background:linear-gradient(180deg,#3c0b10,#4a1015);border-right:4px solid #b58a5c;padding:16px 12px}
+.navbtn{color:#e8d3b8;border:1px solid transparent;border-radius:3px;padding:13px 12px;margin:4px 0;font-family:Georgia,serif;letter-spacing:.02em;transition:.18s}
+.navbtn.active,.navbtn:hover{background:#6a2024;color:#fff0d8;border-color:#a77a55;box-shadow:inset 3px 0 #d2ad7e;font-weight:bold}
+main{padding:clamp(15px,2.5vw,32px);max-width:1600px}
+.title{border-bottom:1px solid #b99475;padding-bottom:12px;margin-bottom:18px}
+.title h2{font-family:Georgia,serif;color:#451015;font-size:27px;letter-spacing:.02em}
+.card{background:linear-gradient(145deg,#fbefde,#f1dfc8);border:1px solid #c8a98b;border-radius:5px;padding:19px;margin-bottom:17px;box-shadow:0 4px 12px #4b21120d,inset 0 0 0 3px #fff8ed70}
+.card h3{font-family:Georgia,serif;color:#54151a;margin-top:0}
+.stat{font-family:Georgia,serif;color:#651a20;font-size:29px}
+.muted{color:#876b58}
+button{border:1px solid #9f7858;background:#ead7bf;color:#4a1718;border-radius:3px;box-shadow:0 2px 0 #c6a485;font-family:inherit;font-weight:bold;transition:background .15s,transform .15s}
+button:hover{background:#dfc4a4}
+button:active{transform:translateY(1px);box-shadow:0 1px 0 #c6a485}
+button.primary{background:linear-gradient(180deg,#702229,#4a1015);border-color:#3d0b10;color:#f7e4c9;box-shadow:0 2px 0 #2b070a}
+button.primary:hover{background:#812c32}
+button.danger{color:#982c25}
+input,select{background:#fff8ed;border:1px solid #c5a487;border-radius:3px;color:#421317}
+input:focus,select:focus{outline:2px solid #a87952;outline-offset:1px}
+label{color:#5a2522}
+th{background:#e6cfb4;color:#5b2924;font-family:Georgia,serif}
+td{border-bottom:1px solid #dfc9b0}
+table{background:#fbefde}
+.tablewrap{border:1px solid #c5a487;border-radius:4px}
+.hint{background:#ead7bd;border:1px solid #c5a17d;color:#613b2b;border-radius:3px}
+.pill{background:#e6d0b6;color:#61252a;border:1px solid #d0b18e;border-radius:2px}
+.empty{color:#8d7561}
+.modal{background:#24070bd9}
+.dialog{background:#f5e6d2;border:2px solid #a77c59;border-radius:5px;box-shadow:0 16px 55px #16030580}
+.dialogfoot{background:transparent}
+.report{background:#fff9ef;color:#321014}
+@media(max-width:760px){
+ .brand-header{min-height:94px;padding:12px 14px;border-bottom-width:4px}
+ .brand-mark{width:54px;height:54px;flex-basis:54px;font-size:21px}
+ .brand-mark span:first-child{font-size:24px}.brand-mark span:last-child{font-size:18px}
+ .brand-header h1{font-size:21px;line-height:1.05}
+ .brand-header small{font-size:8px;letter-spacing:.15em}
+ .brand-caption{font-size:10px;margin-top:5px}
+ .status-wrap{font-size:10px!important;max-width:100px;text-align:right}
+ .layout{display:flex;flex-direction:column}
+ nav{position:sticky;top:0;z-index:4;display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;white-space:nowrap;border-right:0;border-bottom:3px solid #b58a5c;padding:7px;background:#3c0b10}
+ .navbtn{flex:0 0 auto;width:auto;padding:10px 12px;margin:0;font-size:13px}
+ main{padding:11px}
+ .title h2{font-size:22px}
+ .card{padding:13px;border-radius:4px}
+}
+@media(max-width:380px){
+ .brand-lockup{gap:9px}.brand-mark{width:46px;height:46px;flex-basis:46px}
+ .brand-header h1{font-size:18px}.brand-header small{font-size:7px}
+}
+@media print{
+ .brand-header{display:none!important}
+}
+
+
+
+/* === Финальная адаптация размеров и отступов для всех экранов === */
+:root{--content-gutter:clamp(12px,2.2vw,34px);--card-gap:clamp(10px,1.4vw,18px)}
+html{scroll-padding-top:72px}
+body{min-width:320px}
+.brand-header{width:100%;min-height:clamp(88px,10vw,126px);padding:clamp(12px,2vw,22px) clamp(14px,3vw,46px)}
+.brand-lockup{min-width:0;gap:clamp(9px,1.5vw,18px)}
+.brand-lockup>div:last-child{min-width:0}
+.brand-header h1{font-size:clamp(19px,2.2vw,34px);line-height:1.12;overflow-wrap:anywhere}
+.brand-header small{font-size:clamp(7px,.72vw,10px);line-height:1.4;letter-spacing:clamp(.08em,.18vw,.22em)}
+.brand-caption{font-size:clamp(9px,.85vw,11px);line-height:1.4}
+.brand-mark{width:clamp(46px,5.2vw,74px);height:clamp(46px,5.2vw,74px);flex-basis:clamp(46px,5.2vw,74px)}
+.status-wrap{flex:0 1 auto;min-width:0;white-space:normal;line-height:1.35}
+.layout{display:grid;grid-template-columns:clamp(196px,18vw,250px) minmax(0,1fr);min-height:calc(100vh - 100px)}
+nav{min-width:0}
+main{width:100%;min-width:0;max-width:1680px;padding:var(--content-gutter)}
+.page{min-width:0;width:100%}
+.title{min-width:0;align-items:center}
+.title h2{font-size:clamp(20px,2vw,27px);line-height:1.2}
+.card{min-width:0;padding:clamp(12px,1.35vw,20px);margin-bottom:var(--card-gap)}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:var(--card-gap)}
+.row{min-width:0;gap:clamp(8px,1vw,12px)}
+.row>.field{min-width:min(170px,100%)}
+.toolbar{align-items:stretch}
+.toolbar button{max-width:100%;white-space:normal}
+.tablewrap{max-width:100%;min-width:0;overflow-x:auto;overscroll-behavior-x:contain}
+.tablewrap table{min-width:620px}
+.dialog{width:min( min(720px, calc(100vw - 36px)), 100%);max-width:100%;max-height:min(90dvh,900px);overflow:auto}
+.detailline{min-width:0}
+input,select{min-width:0;max-width:100%}
+
+/* Небольшие ноутбуки и планшеты: меню становится горизонтальным */
+@media(max-width:1000px){
+ .layout{display:flex;flex-direction:column;min-height:0}
+ nav{position:sticky;top:0;z-index:4;display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;max-width:100%;border-right:0;border-bottom:3px solid #b58a5c;padding:7px 9px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+ .navbtn{display:inline-flex;align-items:center;flex:0 0 auto;width:auto;margin:0;padding:10px 12px;white-space:nowrap;font-size:clamp(12px,1.35vw,14px)}
+ main{max-width:none;padding:clamp(12px,2vw,22px)}
+ .row{flex-wrap:wrap}
+ .row>.field{flex:1 1 220px;min-width:min(190px,100%)}
+}
+
+/* Планшеты в портретной ориентации и крупные телефоны */
+@media(max-width:760px){
+ .brand-header{min-height:0;padding:12px 14px;gap:10px;align-items:center}
+ .brand-lockup{gap:10px;flex:1 1 auto}
+ .brand-mark{width:50px;height:50px;flex-basis:50px}
+ .brand-header h1{font-size:clamp(17px,4.5vw,22px)}
+ .brand-header small{font-size:clamp(7px,1.8vw,9px)}
+ .brand-caption{font-size:9px}
+ .status-wrap{font-size:10px!important;max-width:105px;text-align:right}
+ main{padding:10px}
+ .title{gap:8px;margin-bottom:12px;padding-bottom:9px}
+ .title h2{font-size:21px}
+ .title button{flex:0 1 auto;max-width:100%}
+ .card{padding:12px;margin-bottom:11px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .stat{font-size:clamp(20px,5vw,25px)}
+ .row{display:flex;flex-direction:column;align-items:stretch;gap:0}
+ .row>.field,.field{width:100%;min-width:0;flex:1 1 auto}
+ .toolbar{display:flex;flex-wrap:wrap;gap:7px}
+ .toolbar button{flex:1 1 145px;min-height:42px}
+ .tablewrap table{min-width:600px}
+ th,td{padding:8px 7px;font-size:12px}
+ .dialog{width:100%;max-width:100%;max-height: min(92dvh,900px);border-radius:16px 16px 0 0;padding:15px 13px calc(14px + env(safe-area-inset-bottom))}
+ .modal{align-items:flex-end;padding:0}
+ .dialogfoot{flex-wrap:wrap;gap:7px}
+ .dialogfoot button{flex:1 1 120px;min-height:44px}
+ input,select{min-height:43px;font-size:16px}
+ button{min-height:40px}
+ .report{padding:12px;overflow-wrap:anywhere}
+ .reportmeta{display:block;margin:12px 0}
+}
+
+/* Узкие телефоны */
+@media(max-width:420px){
+ .brand-header{padding:10px 11px;gap:7px}
+ .brand-mark{width:42px;height:42px;flex-basis:42px;font-size:18px}
+ .brand-mark span:first-child{font-size:21px}.brand-mark span:last-child{font-size:16px}
+ .brand-header h1{font-size:17px;letter-spacing:.015em}
+ .brand-header small{letter-spacing:.06em;font-size:7px}
+ .brand-caption{font-size:8px}
+ .status-wrap{max-width:82px;font-size:9px!important}
+ main{padding:8px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .card{padding:10px}
+ .title h2{font-size:19px}
+ .title button{font-size:12px;padding:8px 9px}
+ .navbtn{padding:9px 10px;font-size:12px}
+ .detailline{grid-template-columns:minmax(0,1fr) 76px;gap:6px}
+ .dialog{padding-left:11px;padding-right:11px}
+}
+
+/* Очень короткий экран / телефон горизонтально */
+@media(orientation:landscape) and (max-height:520px){
+ .brand-header{min-height:0;padding:8px 14px}
+ .brand-mark{width:42px;height:42px;flex-basis:42px}
+ nav{position:relative}
+ .modal{align-items:flex-start;padding:6px}
+ .dialog{max-height:96dvh;border-radius:10px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* === Мобильная доводка: системные отступы и карточки торговых точек === */
+.brand-header{padding-top:calc(clamp(12px,2vw,22px) + env(safe-area-inset-top,0px))}
+.location-mobile-cards{display:none}
+.location-group{min-width:0;margin-top:16px}
+.location-subhead{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:16px 0 10px}
+.location-client-name{font-weight:700}
+@media(max-width:760px){
+  .brand-header{padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:12px;align-items:flex-start;flex-wrap:wrap}
+  .brand-lockup{flex:1 1 100%;width:100%;min-width:0}
+  .brand-lockup>div:last-child{min-width:0;overflow-wrap:anywhere}
+  .brand-header h1{overflow-wrap:normal;word-break:normal}
+  .status-wrap{flex:1 1 100%;width:100%;max-width:none!important;text-align:left;margin-left:52px;font-size:10px!important}
+  nav{top:0;scroll-snap-type:x proximity}
+  .navbtn{scroll-snap-align:start}
+  #locations .title{align-items:center}
+  #locations .title button{min-height:42px;white-space:normal;line-height:1.2}
+  .location-group{margin-top:14px}
+  .location-subhead{margin:8px 0 10px;gap:8px}
+  .location-desktop-table{display:none!important}
+  .location-mobile-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .location-item-card{min-width:0;padding:13px;background:#fff8ed;border:1px solid #c5a487;border-radius:5px;box-shadow:0 2px 0 #d9bea0}
+  .location-item-title{font-weight:700;font-size:16px;line-height:1.3;overflow-wrap:anywhere;margin-bottom:8px}
+  .location-item-address{display:flex;flex-direction:column;gap:3px;color:#80634f;font-size:13px;overflow-wrap:anywhere}
+  .location-item-address b{color:#421317;font-size:14px;font-weight:500}
+  .location-item-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+  .location-item-actions button{min-width:0;min-height:42px;padding:9px 8px;white-space:normal}
+  .subhead button{display:none}
+  .title{min-width:0}
+  .title h2{min-width:0}
+}
+@media(max-width:380px){
+  .brand-lockup{gap:8px}
+  .brand-mark{width:40px;height:40px;flex-basis:40px}
+  .brand-header h1{font-size:16px}
+  .status-wrap{margin-left:48px}
+  #locations .title{align-items:flex-start}
+  #locations .title button{max-width:46%;font-size:12px}
+  .location-item-card{padding:11px}
+}
+@media(min-width:761px){
+  .location-mobile-cards{display:none!important}
+}
+
+
+/* Унифицированные мобильные карточки для предприятий, склада и заявок */
+.responsive-mobile-cards{display:none}
+@media(max-width:760px){
+ .responsive-desktop-table{display:none!important}
+ .responsive-mobile-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;min-width:0}
+ .mobile-record-card{min-width:0;width:100%;padding:12px;background:#fff8ed;border:1px solid #c5a487;border-radius:6px;box-shadow:0 2px 0 #d9bea0;overflow-wrap:anywhere}
+ .mobile-record-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:700;line-height:1.3;margin-bottom:10px;color:#421317}
+ .mobile-record-grid,.price-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+ .mobile-record-grid>div,.price-grid>div{min-width:0;display:flex;flex-direction:column;gap:3px}
+ .mobile-record-grid .wide{grid-column:1/-1}
+ .mobile-record-grid small,.price-grid small{font-size:11px;color:#886d5c}
+ .mobile-record-grid b,.price-grid b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
+ .mobile-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+ .mobile-record-actions.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .mobile-record-actions button{min-width:0;min-height:42px;padding:8px 5px;font-size:12px;white-space:normal;line-height:1.2}
+ .mobile-record-actions.order-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mobile-record-actions.order-actions button:last-child{grid-column:1/-1}
+}
+@media(max-width:380px){.mobile-record-card{padding:10px}.mobile-record-actions.three{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-record-actions.three button:last-child{grid-column:1/-1}}
+
+
+@media(max-width:760px){#cloudPanel{margin:8px!important;padding:12px!important}#cloudPanel .row{display:flex;flex-direction:column;gap:0}#cloudPanel .field{width:100%}#cloudPanel .toolbar button{flex:1 1 120px}}
+</style></head><body>
+<header class="brand-header"><div class="brand-lockup"><div class="brand-mark" aria-hidden="true"><span>♉</span><i>◆</i><span>♧</span></div><div><h1>ДЕЛА КОПЧЁНЫЕ</h1><small>КОПЧЁНОСТИ · МЯСО · РЫБА</small><div class="brand-caption">Учёт заявок и сырья · локальная программа</div></div></div><div class="small status-wrap" id="dbstatus"><span class="status-dot"></span>База данных готова</div></header>
+
+<section class="card no-print" id="cloudPanel" style="margin:12px clamp(10px,2vw,28px);max-width:100%;border:2px solid #a77c59">
+  <h3 style="margin:0 0 10px">Облачная база · Supabase</h3>
+  <div id="cloudAuthForm">
+    <div class="row">
+      <div class="field"><label for="cloudEmail">Email менеджера</label><input id="cloudEmail" type="email" autocomplete="username" placeholder="manager@example.com"></div>
+      <div class="field"><label for="cloudPassword">Пароль</label><input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Пароль Supabase"></div>
+      <div class="field" style="flex:0 1 150px"><label>&nbsp;</label><button class="primary" type="button" onclick="cloudLogin()">Войти</button></div>
+    </div>
+  </div>
+  <div class="toolbar" style="align-items:center">
+    <span id="cloudUser" class="muted">Не выполнен вход в облачную базу</span>
+    <button type="button" onclick="syncNow()">Синхронизировать</button>
+    <button type="button" onclick="cloudLogout()">Выйти</button>
+  </div>
+  <p id="syncStatus" class="small muted" role="status" aria-live="polite" style="margin:9px 0 0">Локальная база работает независимо от интернета. Для обмена данными войдите в аккаунт менеджера.</p>
+</section>
+
+<div class="layout"><nav class="no-print">
+<button class="navbtn active" data-page="home">⌂ Главная</button><button class="navbtn" data-page="clients">▣ Предприятия</button><button class="navbtn" data-page="locations">⌖ Торговые точки</button><button class="navbtn" data-page="warehouse">▤ Склад</button><button class="navbtn" data-page="orders">▣ Заявки</button><button class="navbtn" data-page="reports">▤ Отчёты и печать</button><button class="navbtn" data-page="backup">⚙ Резервная копия</button>
+</nav><main>
+<section class="page active" id="home"><div class="title"><h2>Главная</h2></div><div class="grid"><div class="card"><div class="muted">Предприятия</div><div class="stat" id="stClients">0</div></div><div class="card"><div class="muted">Торговые точки</div><div class="stat" id="stLocations">0</div></div><div class="card"><div class="muted">Позиции на складе</div><div class="stat" id="stWarehouse">0</div></div><div class="card"><div class="muted">Заявки</div><div class="stat" id="stOrders">0</div></div></div><div class="grid" id="orderStatusStats"><div class="card"><div class="muted">Новые</div><div class="stat" id="stNew">0</div></div><div class="card"><div class="muted">Отгруженные</div><div class="stat" id="stShipped">0</div></div><div class="card"><div class="muted">Остальные</div><div class="stat" id="stOther">0</div></div></div><div class="card"><h3>Начало работы</h3><ol><li>Добавьте предприятия и их торговые точки.</li><li>Добавьте позиции на склад и укажите цены.</li><li>Создайте заявку и сформируйте отчёты.</li></ol><div class="hint">Совет: регулярно создавайте резервную копию на отдельный диск или флешку.</div></div><div class="card"><h3>Последние заявки</h3><div id="recentOrders"></div></div></section>
+<section class="page" id="clients"><div class="title"><h2>Предприятия</h2><button class="primary" onclick="editClient()">＋ Добавить предприятие</button></div><div class="card"><div id="clientsTable"></div></div></section>
+<section class="page" id="locations"><div class="title"><h2>Торговые точки</h2><button class="primary" onclick="editLocation()">＋ Добавить точку</button></div><div class="card"><div class="row"><div class="field"><label>Фильтр по предприятию</label><select id="locationClientFilter" onchange="renderLocations()"><option value="">Все предприятия</option></select></div><div class="field"><label>Поиск по названию или адресу</label><input id="locationSearch" placeholder="Введите название или адрес" oninput="renderLocations()"></div></div><div id="locationsTable"></div></div></section>
+<section class="page" id="warehouse"><div class="title"><h2>Склад</h2><button class="primary" onclick="editProduct()">＋ Добавить позицию</button></div><div class="card"><h3>Позиции и цены</h3><p class="muted">Добавляйте позиции и указывайте цену за килограмм. Цена используется в новых заявках.</p><div id="productsTable"></div></div></section>
+<section class="page" id="orders"><div class="title"><h2>Заявки</h2><button class="primary" onclick="editOrder()">＋ Новая заявка</button></div><div class="card"><div class="row"><div class="field"><label>Поиск</label><input id="orderSearch" placeholder="Предприятие или торговая точка" oninput="renderOrders()"></div><div class="field"><label>Дата отгрузки</label><input id="orderDateFilter" type="date" oninput="renderOrders()"></div></div><div class="toolbar" style="margin-top:12px"><button onclick="chooseOrderImport()">Импорт отдельной заявки</button><input id="orderImportFile" type="file" accept="application/json" class="hidden" onchange="importOrderFile(event)"></div><div id="ordersTable"></div></div></section>
+<section class="page" id="reports"><div class="title"><h2>Отчёты и печать</h2></div><div class="card no-print"><div class="row"><div class="field"><label>Дата отгрузки</label><input type="date" id="reportDate"></div><div class="field"><label>Предприятие (для бланка точки)</label><select id="reportClient"></select></div><div class="field"><label>Торговая точка</label><select id="reportLocation"></select></div></div><div class="toolbar"><button class="primary" onclick="showRawReport()">Сводный бланк по сырью</button><button onclick="showPointReport()">Бланки по точкам на дату</button><button onclick="window.print()">Печать / PDF</button></div></div><div class="card printable" id="reportOutput"><div class="empty">Выберите дату и сформируйте отчёт.</div></div></section>
+<section class="page" id="backup"><div class="title"><h2>Резервная копия и данные</h2></div><div class="card"><h3>Экспорт базы данных</h3><p class="muted">Скачайте файл JSON с предприятиями, торговыми точками, продукцией и заявками. Храните копию отдельно от компьютера.</p><button class="primary" onclick="exportData()">Скачать резервную копию</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Восстановление из копии</h3><p class="muted">Импорт заменит текущие данные содержимым выбранной резервной копии.</p><input type="file" id="importFile" accept="application/json"><div style="margin-top:10px"><button class="danger" onclick="importData()">Восстановить данные</button></div></div><div class="card"><h3>Очистка базы</h3><p class="muted">Удаляет все записи без возможности восстановления, если нет резервной копии.</p><button class="danger" onclick="clearAll()">Удалить все данные</button></div></section>
+</main></div>
+<div class="modal" id="modal"><div class="dialog"><div id="modalBody"></div></div></div>
+<script>
+const DB='ProductionOrdersLocal',STORE=['clients','locations','products','orders','details','warehouse','sync_meta'];let db;
+const CLOUD_URL='https://yzngtrsyloiaokjqivvf.supabase.co';
+const CLOUD_KEY='sb_publishable_tzNnnDGVyVU4miejug5j-A_LZB2Qi9t';
+let cloudSession=null, syncBusy=false, applyingCloud=false;
+const DEVICE_KEY='productionorders_device_id';
+const deviceId=(()=>{let v=localStorage.getItem(DEVICE_KEY);if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-'+Math.random());localStorage.setItem(DEVICE_KEY,v)}return v})();
+function uid(){return crypto.randomUUID?crypto.randomUUID():`${Date.now()}-${Math.random().toString(16).slice(2)}`}
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB,3);r.onupgradeneeded=()=>{let d=r.result;for(let s of STORE)if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id',autoIncrement:s!=='sync_meta'})};r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function all(s){return new Promise((res,rej)=>{let r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function metaGet(key){return new Promise((res,rej)=>{let r=db.transaction('sync_meta').objectStore('sync_meta').get(key);r.onsuccess=()=>res(r.result?.value);r.onerror=()=>rej(r.error)})}
+async function metaSet(key,value){return new Promise((res,rej)=>{let r=db.transaction('sync_meta','readwrite').objectStore('sync_meta').put({id:key,value});r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+async function put(s,o){let copy={...o};let id=await new Promise((res,rej)=>{let t=db.transaction(s,'readwrite'),st=t.objectStore(s),r=copy.id?st.put(copy):st.add(copy);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!applyingCloud&&s!=='sync_meta'){await metaSet('dirty_'+s,true);await metaSet('dirty_record_'+s+'_'+id,true);await metaSet('modified_record_'+s+'_'+id,new Date().toISOString());scheduleAutoSync()}return id}
+async function del(s,id){if(!applyingCloud&&s!=='sync_meta'){let tomb=(await metaGet('deleted_'+s))||[];tomb.push(Number(id));await metaSet('deleted_'+s,[...new Set(tomb)]);await metaSet('dirty_'+s,true);await metaSet('dirty_record_'+s+'_'+id,true);await metaSet('modified_record_'+s+'_'+id,new Date().toISOString());scheduleAutoSync()}return new Promise((res,rej)=>{let r=db.transaction(s,'readwrite').objectStore(s).delete(Number(id));r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), money=n=>(Number(n)||0).toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}), num=n=>(Number(n)||0).toLocaleString('ru-RU',{maximumFractionDigits:2}), datefmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ru-RU'):'';
+async function data(){let a={};for(let s of STORE)a[s]=await all(s);return a}function nameBy(arr,id,field){return arr.find(x=>x.id==id)?.[field]||'—'}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===p));document.querySelectorAll('.navbtn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));refresh()};document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function modal(html){$('modalBody').innerHTML=html;$('modal').classList.add('open')}function closeModal(){$('modal').classList.remove('open')}
+async function refresh(){let d=await data();$('stClients').textContent=d.clients.length;$('stLocations').textContent=d.locations.length;$('stWarehouse').textContent=d.products.length;$('stOrders').textContent=d.orders.length;$('stNew').textContent=d.orders.filter(o=>(o.status||'Новая')==='Новая').length;$('stShipped').textContent=d.orders.filter(o=>o.status==='Отгружена').length;$('stOther').textContent=d.orders.filter(o=>!['Новая','Отгружена'].includes(o.status||'Новая')).length;renderClients(d);renderLocations(d);renderProducts(d);renderOrders(d);renderRecent(d);fillReportFilters(d)}
+function renderClients(d){d=d||{};let cs=d.clients||[],ls=d.locations||[];if(!cs.length){$('clientsTable').innerHTML='<div class="empty">Предприятий пока нет.</div>';return}let rows=cs.map(c=>{let points=ls.filter(l=>l.clientId==c.id).map(l=>esc(l.name)).join(', ')||'—';return `<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.inn||'—')}</td><td>${esc(c.phone||'—')}</td><td>${points}</td><td class="actions"><button onclick="editClient(${c.id})">Изменить</button> <button onclick="editLocation(0,${c.id})">＋ Точка</button> <button class="danger" onclick="deleteClient(${c.id})">Удалить</button></td></tr>`}).join('');let cards=cs.map(c=>{let points=ls.filter(l=>l.clientId==c.id);return `<article class="mobile-record-card"><div class="mobile-record-title">${esc(c.name)}</div><div class="mobile-record-grid"><div><small>ИНН</small><b>${esc(c.inn||'—')}</b></div><div><small>Телефон</small><b>${esc(c.phone||'—')}</b></div><div class="wide"><small>Торговые точки</small><b>${points.map(l=>esc(l.name)).join(', ')||'—'}</b></div></div><div class="mobile-record-actions three"><button onclick="editClient(${c.id})">Изменить</button><button onclick="editLocation(0,${c.id})">＋ Точка</button><button class="danger" onclick="deleteClient(${c.id})">Удалить</button></div></article>`}).join('');$('clientsTable').innerHTML=`<div class="responsive-desktop-table"><div class="tablewrap"><table><thead><tr><th>Предприятие</th><th>ИНН</th><th>Телефон</th><th>Торговые точки</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="responsive-mobile-cards">${cards}</div>`}
+function ruCount(n,one,few,many){let n10=n%10,n100=n%100;return n+(n10===1&&n100!==11?' '+one:n10>=2&&n10<=4&&(n100<12||n100>14)?' '+few:' '+many)}
+function renderLocations(d){if(!d){data().then(renderLocations);return}let sel=$('locationClientFilter'),old=sel.value;sel.innerHTML='<option value="">Все предприятия</option>'+d.clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');sel.value=old;let filter=sel.value||'',q=($('locationSearch').value||'').toLowerCase(),clients=d.clients.filter(c=>!filter||c.id==filter),html='';for(let c of clients){let ls=d.locations.filter(l=>l.clientId==c.id&&(!q||(l.name+' '+(l.address||'')).toLowerCase().includes(q)));if(!ls.length)continue;html+=`<section class="location-group"><div class="subhead location-subhead"><span class="location-client-name">${esc(c.name)}</span><span class="pill">${ruCount(ls.length,'точка','точки','точек')}</span></div><div class="tablewrap location-desktop-table"><table><thead><tr><th>Торговая точка</th><th>Адрес</th><th>Действия</th></tr></thead><tbody>${ls.map(l=>`<tr><td><b>${esc(l.name)}</b></td><td>${esc(l.address||'—')}</td><td class="actions"><button onclick="editLocation(${l.id})">Изменить</button> <button class="danger" onclick="deleteLocation(${l.id})">Удалить</button></td></tr>`).join('')}</tbody></table></div><div class="location-mobile-cards">${ls.map(l=>`<article class="location-item-card"><div class="location-item-title">${esc(l.name)}</div><div class="location-item-address"><span>Адрес</span><b>${esc(l.address||'—')}</b></div><div class="location-item-actions"><button onclick="editLocation(${l.id})">Изменить</button><button class="danger" onclick="deleteLocation(${l.id})">Удалить</button></div></article>`).join('')}</div></section>`}$('locationsTable').innerHTML=html||'<div class="empty">Торговых точек не найдено. Добавьте предприятие, затем создайте для него точку.</div>'}
+async function deleteLocation(id){let d=await data(),l=d.locations.find(x=>x.id==id);if(!l)return;if(d.orders.some(o=>o.locationId==id)){alert('Нельзя удалить эту точку: к ней привязаны заявки. Сначала удалите или переназначьте эти заявки.');return}if(confirm(`Удалить торговую точку «${l.name}»?`)){await del('locations',id);refresh()}}
+function editClient(id){(async()=>{let d=await data(),c=d.clients.find(x=>x.id==id)||{};modal(`<h3>${id?'Изменить предприятие':'Новое предприятие'}</h3><form id="f" onsubmit="saveClient(event,${id||0})"><div class="field"><label>Название предприятия / ИП *</label><input name="name" required maxlength="100" value="${esc(c.name)}"></div><div class="field"><label>ИНН</label><input name="inn" maxlength="12" value="${esc(c.inn)}"></div><div class="field"><label>Телефон</label><input name="phone" maxlength="30" value="${esc(c.phone)}"></div><div class="dialogfoot"><button type="button" onclick="closeModal()">Отмена</button><button class="primary">Сохранить</button></div></form>`);})()}
+async function saveClient(e,id){e.preventDefault();let f=new FormData(e.target);await put('clients',{...(id?{id}:{}),name:f.get('name').trim(),inn:f.get('inn').trim(),phone:f.get('phone').trim()});closeModal();refresh()}
+async function editLocation(id,clientId){let d=await data(),l=d.locations.find(x=>x.id==id)||{};modal(`<h3>${id?'Изменить торговую точку':'Новая торговая точка'}</h3><form onsubmit="saveLocation(event,${id||0})"><div class="field"><label>Предприятие *</label><select name="clientId" required>${d.clients.map(c=>`<option value="${c.id}" ${(l.clientId||clientId)==c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>Название торговой точки *</label><input name="name" required maxlength="100" value="${esc(l.name)}"></div><div class="field"><label>Адрес</label><input name="address" maxlength="255" value="${esc(l.address)}"></div><div class="dialogfoot"><button type="button" onclick="closeModal()">Отмена</button><button class="primary">Сохранить</button></div></form>`)}
+async function saveLocation(e,id){e.preventDefault();let f=new FormData(e.target);await put('locations',{...(id?{id}:{}),clientId:Number(f.get('clientId')),name:f.get('name').trim(),address:f.get('address').trim()});closeModal();refresh()}
+async function deleteClient(id){let d=await data();if(d.locations.some(x=>x.clientId==id)||d.orders.some(x=>x.clientId==id)){alert('Нельзя удалить предприятие: к нему привязаны торговые точки или заявки.');return}if(confirm('Удалить предприятие?')){await del('clients',id);refresh()}}
+function renderProducts(d){let a=d.products||[];if(!a.length){$('productsTable').innerHTML='<div class="empty">Позиции пока не добавлены.</div>';return}let rows=a.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.purchasePrice??0)} ₽</td><td>${money(p.retailPrice??p.price??0)} ₽</td><td>${money(p.wholesalePrice??p.price??0)} ₽</td><td>${money(p.vatPrice??p.price??0)} ₽</td><td class="actions"><button onclick="editProduct(${p.id})">Изменить</button> <button class="danger" onclick="deleteProduct(${p.id})">Удалить</button></td></tr>`).join('');let cards=a.map(p=>`<article class="mobile-record-card"><div class="mobile-record-title">${esc(p.name)}</div><div class="price-grid"><div><small>Закупочная</small><b>${money(p.purchasePrice??0)} ₽</b></div><div><small>Розничная</small><b>${money(p.retailPrice??p.price??0)} ₽</b></div><div><small>Оптовая</small><b>${money(p.wholesalePrice??p.price??0)} ₽</b></div><div><small>С НДС</small><b>${money(p.vatPrice??p.price??0)} ₽</b></div></div><div class="mobile-record-actions"><button onclick="editProduct(${p.id})">Изменить</button><button class="danger" onclick="deleteProduct(${p.id})">Удалить</button></div></article>`).join('');$('productsTable').innerHTML=`<div class="responsive-desktop-table"><div class="tablewrap"><table><thead><tr><th>Позиция</th><th>Закупочная</th><th>Розничная</th><th>Оптовая</th><th>С НДС</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="responsive-mobile-cards">${cards}</div>`}
+function editProduct(id){(async()=>{let d=await data(),p=d.products.find(x=>x.id==id)||{},legacy=p.price??0;modal(`<h3>${id?'Изменить позицию':'Новая позиция'}</h3><form onsubmit="saveProduct(event,${id||0})"><div class="field"><label>Наименование *</label><input name="name" required maxlength="100" value="${esc(p.name)}"></div><div class="field"><label>Закупочная цена за кг</label><input name="purchasePrice" type="number" min="0" step="0.01" value="${p.purchasePrice??0}"></div><div class="field"><label>Розничная цена за кг *</label><input name="retailPrice" type="number" min="0" step="0.01" required value="${p.retailPrice??legacy}"></div><div class="field"><label>Оптовая цена за кг *</label><input name="wholesalePrice" type="number" min="0" step="0.01" required value="${p.wholesalePrice??legacy}"></div><div class="field"><label>Цена с НДС за кг *</label><input name="vatPrice" type="number" min="0" step="0.01" required value="${p.vatPrice??legacy}"></div><div class="dialogfoot"><button type="button" onclick="closeModal()">Отмена</button><button class="primary">Сохранить</button></div></form>`);})()}
+async function saveProduct(e,id){e.preventDefault();let f=new FormData(e.target),d=await data(),old=d.products.find(x=>x.id==id)||{};await put('products',{...old,...(id?{id}:{}),name:f.get('name').trim(),purchasePrice:Number(f.get('purchasePrice')||0),retailPrice:Number(f.get('retailPrice')),wholesalePrice:Number(f.get('wholesalePrice')),vatPrice:Number(f.get('vatPrice')),price:Number(f.get('retailPrice')),raw:old.raw||f.get('name').trim(),yield:old.yield||1});closeModal();refresh()}
+async function deleteProduct(id){let d=await data();if(d.details.some(x=>x.productId==id)){alert('Нельзя удалить продукцию, которая используется в заявках.');return}if(confirm('Удалить продукцию?')){await del('products',id);refresh()}}
+function renderOrders(d){if(!d)return;let q=($('orderSearch')?.value||'').toLowerCase(),dt=$('orderDateFilter')?.value||'';let a=d.orders.filter(o=>(!dt||o.deliveryDate===dt)&&(!q||(nameBy(d.clients,o.clientId,'name')+' '+nameBy(d.locations,o.locationId,'name')).toLowerCase().includes(q))).sort((a,b)=>b.id-a.id);if(!a.length){$('ordersTable').innerHTML='<div class="empty">Заявок не найдено.</div>';return}let rows=a.map(o=>`<tr><td>${o.id}</td><td>${datefmt(o.orderDate)}</td><td>${datefmt(o.deliveryDate)}</td><td>${esc(nameBy(d.clients,o.clientId,'name'))}</td><td>${esc(nameBy(d.locations,o.locationId,'name'))}</td><td><span class="pill">${esc(o.status||'Новая')}</span></td><td class="actions"><button onclick="editOrder(${o.id})">Открыть</button> <button onclick="printSingle(${o.id})">Печать</button> <button onclick="exportOrder(${o.id})">Экспорт</button> <button onclick="chooseOrderImport(${o.id})">Импорт состава</button> <button class="danger" onclick="deleteOrder(${o.id})">Удалить</button></td></tr>`).join('');let cards=a.map(o=>`<article class="mobile-record-card"><div class="mobile-record-title">Заявка №${o.id} <span class="pill">${esc(o.status||'Новая')}</span></div><div class="mobile-record-grid"><div><small>Дата заявки</small><b>${datefmt(o.orderDate)}</b></div><div><small>Дата отгрузки</small><b>${datefmt(o.deliveryDate)}</b></div><div><small>Предприятие</small><b>${esc(nameBy(d.clients,o.clientId,'name'))}</b></div><div><small>Торговая точка</small><b>${esc(nameBy(d.locations,o.locationId,'name'))}</b></div></div><div class="mobile-record-actions order-actions"><button onclick="editOrder(${o.id})">Открыть</button><button onclick="printSingle(${o.id})">Печать</button><button onclick="exportOrder(${o.id})">Экспорт</button><button onclick="chooseOrderImport(${o.id})">Импорт состава</button><button class="danger" onclick="deleteOrder(${o.id})">Удалить</button></div></article>`).join('');$('ordersTable').innerHTML=`<div class="responsive-desktop-table"><div class="tablewrap"><table><thead><tr><th>№</th><th>Дата заявки</th><th>Дата отгрузки</th><th>Предприятие</th><th>Точка</th><th>Статус</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div><div class="responsive-mobile-cards">${cards}</div>`}
+function renderRecent(d){let a=d.orders.slice().sort((x,y)=>y.id-x.id).slice(0,5);$('recentOrders').innerHTML=a.length?`<table><thead><tr><th>№</th><th>Отгрузка</th><th>Предприятие / точка</th><th>Статус</th></tr></thead><tbody>${a.map(o=>`<tr><td>${o.id}</td><td>${datefmt(o.deliveryDate)}</td><td>${esc(nameBy(d.clients,o.clientId,'name'))} / ${esc(nameBy(d.locations,o.locationId,'name'))}</td><td>${esc(o.status)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Заявок пока нет.</div>'}
+async function editOrder(id){let d=await data(),o=d.orders.find(x=>x.id==id)||{},lines=d.details.filter(x=>x.orderId==id);if(!d.clients.length||!d.products.length){alert('Сначала добавьте предприятие и хотя бы одну позицию на склад.');return}let today=new Date().toISOString().slice(0,10);modal(`<h3>${id?'Заявка №'+id:'Новая заявка'}</h3><form id="orderForm" onsubmit="saveOrder(event,${id||0})"><div class="grid"><div class="field"><label>Дата заявки</label><input name="orderDate" type="date" value="${o.orderDate||today}" required></div><div class="field"><label>Дата отгрузки *</label><input name="deliveryDate" type="date" value="${o.deliveryDate||today}" required></div></div><div class="grid"><div class="field"><label>Предприятие *</label><select name="clientId" id="oc" required onchange="updateOrderLocations()"><option value="">Выберите предприятие</option>${d.clients.map(c=>`<option value="${c.id}" ${o.clientId==c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div class="field"><label>Торговая точка *</label><select name="locationId" id="ol" required></select></div></div><div class="field"><label>Тип цены для заявки</label><select name="priceType" id="priceType" onchange="updateOrderPrices()"><option value="retail" ${(o.priceType||"retail")==="retail"?"selected":""}>Розничная</option><option value="wholesale" ${o.priceType==="wholesale"?"selected":""}>Оптовая</option><option value="vat" ${o.priceType==="vat"?"selected":""}>С НДС</option></select></div><div class="field"><label>Статус</label><select name="status">${['Новая','В работе','Отгружена','Отменена'].map(s=>`<option ${o.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="subhead">Состав заявки</div><div id="lines">${lines.map((l,i)=>lineHTML(l,i,d.products,o.priceType||'retail')).join('')}</div><button type="button" onclick="addLine()">＋ Добавить продукцию</button><div class="dialogfoot"><button type="button" onclick="closeModal()">Отмена</button><button class="primary">Сохранить заявку</button></div></form>`);window._products=d.products;window._locations=d.locations;window._orderLocation=o.locationId||'';updateOrderLocations()}
+function lineHTML(l,i,products,type){type=type||'retail';return `<div class="detailline"><select class="lp" required onchange="updateOrderLinePrice(this)"><option value="">Выберите позицию</option>${products.map(p=>{let v=p[type==='wholesale'?'wholesalePrice':type==='vat'?'vatPrice':'retailPrice']??p.price??0;return `<option value="${p.id}" ${l.productId==p.id?'selected':''}>${esc(p.name)} — ${money(v)} ₽/кг</option>`}).join('')}</select><input class="lq" type="number" min="0" step="0.001" placeholder="Кол-во, шт." value="${l.quantity??''}"><input class="lw" type="number" min="0.01" step="0.01" placeholder="Вес, кг" required value="${l.finishedWeight??''}"><button type="button" class="danger" onclick="this.parentElement.remove()">×</button></div>`}
+function addLine(){ $('lines').insertAdjacentHTML('beforeend',lineHTML({},0,window._products,$('priceType').value)) }
+function updateOrderPrices(){document.querySelectorAll('.lp').forEach(sel=>updateOrderLinePrice(sel))}
+function updateOrderLinePrice(sel){let p=(window._products||[]).find(x=>x.id==Number(sel.value)),type=$('priceType').value;if(!p)return;let v=p[type==='wholesale'?'wholesalePrice':type==='vat'?'vatPrice':'retailPrice']??p.price??0;sel.options[sel.selectedIndex].text=`${p.name} — ${money(v)} ₽/кг`}
+function updateOrderLocations(){let id=Number($('oc').value),ls=(window._locations||[]).filter(x=>x.clientId===id);$('ol').innerHTML='<option value="">Выберите точку</option>'+ls.map(l=>`<option value="${l.id}" ${l.id==window._orderLocation?'selected':''}>${esc(l.name)}</option>`).join('');window._orderLocation=''}
+async function saveOrder(e,id){e.preventDefault();let f=new FormData(e.target),clientId=Number(f.get('clientId')),locationId=Number(f.get('locationId'));let d=await data(),loc=d.locations.find(x=>x.id===locationId);if(!loc||loc.clientId!==clientId){alert('Выбранная торговая точка не относится к указанному предприятию.');return}let lines=[...$('lines').querySelectorAll('.detailline')].map(el=>({productId:Number(el.querySelector('.lp').value),quantity:Number(el.querySelector('.lq')?.value||0),finishedWeight:Number(el.querySelector('.lw').value)}));if(!lines.length||lines.some(x=>!x.productId||x.finishedWeight<=0||x.quantity<0)){alert('Добавьте продукцию, укажите положительный вес и корректное количество.');return}let priceType=f.get('priceType')||'retail';let order={...(id?{id}:{}),orderDate:f.get('orderDate'),deliveryDate:f.get('deliveryDate'),clientId,locationId,status:f.get('status'),priceType};let orderId=await put('orders',order);if(id){for(let old of d.details.filter(x=>x.orderId==id))await del('details',old.id)}else orderId=orderId;for(let l of lines){let p=d.products.find(x=>x.id==l.productId);await put('details',{orderId:Number(orderId),productId:l.productId,quantity:l.quantity||null,finishedWeight:l.finishedWeight,priceAtOrder:Number(p[priceType==='wholesale'?'wholesalePrice':priceType==='vat'?'vatPrice':'retailPrice']??p.price??0),purchasePriceAtOrder:Number(p.purchasePrice??0),priceTypeAtOrder:priceType,productNameAtOrder:p.name,rawNameAtOrder:p.raw||p.name,yieldAtOrder:p.yield||1})}closeModal();refresh()}
+async function deleteOrder(id){if(!confirm('Удалить заявку и её состав?'))return;let d=await data();for(let x of d.details.filter(x=>x.orderId==id))await del('details',x.id);await del('orders',id);refresh()}
+function fillReportFilters(d){let c=$('reportClient').value,l=$('reportLocation').value;$('reportClient').innerHTML='<option value="">Все предприятия</option>'+d.clients.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('reportClient').value=c;$('reportLocation').innerHTML='<option value="">Все точки</option>'+d.locations.filter(x=>!c||x.clientId==c).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('reportLocation').value=l;$('reportClient').onchange=()=>{let cl=$('reportClient').value;$('reportLocation').innerHTML='<option value="">Все точки</option>'+d.locations.filter(x=>!cl||x.clientId==cl).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}}
+function orderLines(d,o){return d.details.filter(x=>x.orderId==o.id).map(x=>{let p=d.products.find(p=>p.id==x.productId)||{};let weight=x.finishedWeight,y=x.yieldAtOrder??p.yield??1,price=x.priceAtOrder??p.price??0,purchasePrice=x.purchasePriceAtOrder??p.purchasePrice??0,rawWeight=weight/y;return {...x,pname:x.productNameAtOrder||p.name||'—',raw:x.rawNameAtOrder||p.raw||'—',yield:y,price,purchasePrice,rawWeight,sum:weight*price,purchaseSum:rawWeight*purchasePrice}})}
+async function showRawReport(){let d=await data(),date=$('reportDate').value;if(!date){alert('Выберите дату отгрузки.');return}let orders=d.orders.filter(o=>o.deliveryDate===date),map={};for(let o of orders)for(let l of orderLines(d,o)){let k=l.raw;if(!map[k])map[k]={weight:0,cost:0};map[k].weight+=l.rawWeight;map[k].cost+=l.purchaseSum}let rows=Object.entries(map).sort((a,b)=>a[0].localeCompare(b[0],'ru')),totalWeight=rows.reduce((s,r)=>s+r[1].weight,0),totalCost=rows.reduce((s,r)=>s+r[1].cost,0);$('reportOutput').innerHTML=`<div class="report"><h2>Сводная по сырью</h2><div class="reportmeta"><b>Дата отгрузки: ${datefmt(date)}</b><span>Сформировано: ${new Date().toLocaleDateString('ru-RU')}</span></div>${rows.length?`<table><thead><tr><th>Наименование сырья</th><th class="right">Вес к закупке, кг</th><th class="right">Закупочная цена, ₽/кг</th><th class="right">Итого, ₽</th></tr></thead><tbody>${rows.map(([name,v])=>`<tr><td>${esc(name)}</td><td class="right">${num(v.weight)}</td><td class="right">${money(v.weight?v.cost/v.weight:0)}</td><td class="right">${money(v.cost)}</td></tr>`).join('')}</tbody><tfoot><tr><td class="total">ИТОГО</td><td class="right total">${num(totalWeight)} кг</td><td></td><td class="right total">${money(totalCost)} ₽</td></tr></tfoot></table>`:'<p class="empty">На выбранную дату заявок нет.</p>'}</div>`}
+async function showPointReport(){let d=await data(),date=$('reportDate').value,client=$('reportClient').value,loc=$('reportLocation').value;if(!date){alert('Выберите дату отгрузки.');return}let orders=d.orders.filter(o=>o.deliveryDate===date&&(!client||o.clientId==client)&&(!loc||o.locationId==loc));let groups=orders.map(o=>({o,lines:orderLines(d,o)})).filter(x=>x.lines.length);$('reportOutput').innerHTML=groups.length?groups.map(({o,lines},i)=>{let c=d.clients.find(x=>x.id==o.clientId)||{},l=d.locations.find(x=>x.id==o.locationId)||{},sumW=lines.reduce((s,x)=>s+x.finishedWeight,0),sum=lines.reduce((s,x)=>s+x.sum,0);return `<div class="report" style="${i?'page-break-before:always;border-top:1px dashed #aaa;margin-top:24px;padding-top:24px':''}"><h2>Бланк заказа торговой точки</h2><div class="reportmeta"><div><b>Предприятие:</b> ${esc(c.name)}<br><b>ИНН:</b> ${esc(c.inn||'—')}<br><b>Телефон:</b> ${esc(c.phone||'—')}</div><div><b>Торговая точка:</b> ${esc(l.name)}<br><b>Адрес:</b> ${esc(l.address||'—')}<br><b>Дата отгрузки:</b> ${datefmt(o.deliveryDate)}<br><b>Заявка №:</b> ${o.id}</div></div><table><thead><tr><th>Продукция</th><th class="right">Количество, шт.</th><th class="right">Вес, кг</th><th class="right">Цена, ₽/кг</th><th class="right">Сумма, ₽</th></tr></thead><tbody>${lines.map(x=>`<tr><td>${esc(x.pname)}</td><td class="right">${x.quantity?num(x.quantity):'—'}</td><td class="right">${num(x.finishedWeight)}</td><td class="right">${money(x.price)}</td><td class="right">${money(x.sum)}</td></tr>`).join('')}</tbody><tfoot><tr><td class="total">ИТОГО</td><td></td><td class="right total">${num(sumW)}</td><td></td><td class="right total">${money(sum)}</td></tr></tfoot></table><p class="reportmeta"><span>Подпись: __________________</span><span>Дата: ______________</span></p></div>`}).join(''):'<div class="empty">На выбранную дату заявок нет.</div>'}
+async function printSingle(id){let d=await data(),o=d.orders.find(x=>x.id==id);if(!o)return;let date=$('reportDate');date.value=o.deliveryDate;let c=$('reportClient');c.value=o.clientId;fillReportFilters(d);$('reportClient').value=o.clientId;$('reportLocation').value=o.locationId;await showPointReport();window.print()}
+let pendingImportOrderId=0;
+async function exportOrder(id){let d=await data(),o=d.orders.find(x=>x.id==id);if(!o)return;let details=d.details.filter(x=>x.orderId==id),productIds=[...new Set(details.map(x=>x.productId))],payload={app:'ProductionOrdersSingleOrder',version:1,order:o,details,client:d.clients.find(x=>x.id==o.clientId)||null,location:d.locations.find(x=>x.id==o.locationId)||null,products:d.products.filter(p=>productIds.includes(p.id))};downloadJSON(payload,`Zayavka-${id}.json`)}
+function downloadJSON(obj,name){let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function chooseOrderImport(id=0){pendingImportOrderId=id;$('orderImportFile').value='';$('orderImportFile').click()}
+async function importOrderFile(e){let file=e.target.files[0];if(!file)return;try{let obj=JSON.parse(await file.text());if(obj.app!=='ProductionOrdersSingleOrder'||!obj.order||!Array.isArray(obj.details))throw Error('Файл не является экспортом отдельной заявки');let d=await data(),source=obj.order,client=d.clients.find(x=>x.name===obj.client?.name);if(!client&&obj.client){let id=await put('clients',{name:obj.client.name,inn:obj.client.inn||'',phone:obj.client.phone||''});client={...obj.client,id}}if(!client)throw Error('В файле отсутствует предприятие');let location=d.locations.find(x=>x.clientId===client.id&&x.name===obj.location?.name);if(!location&&obj.location){let id=await put('locations',{clientId:client.id,name:obj.location.name,address:obj.location.address||''});location={...obj.location,id,clientId:client.id}}if(!location)throw Error('В файле отсутствует торговая точка');let productMap={};for(let old of obj.products||[]){let found=d.products.find(p=>p.name===old.name&&p.raw===old.raw);if(!found){let oldLine=obj.details.find(x=>x.productId===old.id)||{};let id=await put('products',{name:old.name,price:oldLine.priceAtOrder??old.price??0,raw:old.raw||old.name,yield:old.yield||1});found={...old,id}}productMap[old.id]=found.id}let targetId=pendingImportOrderId||0;if(targetId){let existing=d.orders.find(o=>o.id===targetId);if(!existing)throw Error('Заявка для замены не найдена');for(let x of d.details.filter(x=>x.orderId===targetId))await del('details',x.id)}let orderId=await put('orders',{...(targetId?{id:targetId}:{}),orderDate:source.orderDate,deliveryDate:source.deliveryDate,clientId:client.id,locationId:location.id,status:source.status||'Новая'});for(let line of obj.details){await put('details',{orderId:Number(orderId),productId:productMap[line.productId]||line.productId,finishedWeight:line.finishedWeight,priceAtOrder:line.priceAtOrder??0,purchasePriceAtOrder:line.purchasePriceAtOrder??0,productNameAtOrder:line.productNameAtOrder,rawNameAtOrder:line.rawNameAtOrder,yieldAtOrder:line.yieldAtOrder})}alert('Заявка импортирована.');pendingImportOrderId=0;refresh()}catch(err){alert('Не удалось импортировать заявку: '+(err.message||'проверьте файл'))}finally{e.target.value=''}}
+async function exportData(){let d=await data(),blob=new Blob([JSON.stringify({app:'ProductionOrders',version:2,exported:new Date().toISOString(),data:d},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ProductionOrders-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+async function importData(){let file=$('importFile').files[0];if(!file){alert('Выберите файл резервной копии.');return}if(!confirm('Текущие данные будут заменены. Продолжить?'))return;try{let obj=JSON.parse(await file.text());if(obj.app!=='ProductionOrders'||!obj.data)throw Error();let tx=db.transaction(STORE,'readwrite');for(let s of STORE){let st=tx.objectStore(s);st.clear();for(let x of obj.data[s]||[])st.put(x)}tx.oncomplete=()=>{alert('Данные восстановлены.');refresh()};tx.onerror=()=>alert('Ошибка восстановления')}catch(e){alert('Не удалось прочитать резервную копию.') }}
+async function clearAll(){if(!confirm('Удалить ВСЕ предприятия, точки, продукцию и заявки?'))return;if(!confirm('Подтвердите окончательное удаление.'))return;let tx=db.transaction(STORE,'readwrite');for(let s of STORE)tx.objectStore(s).clear();tx.oncomplete=()=>{alert('База очищена.');refresh()}}
+
+// ===== Supabase authentication and offline-first synchronization =====
+function cloudMessage(message,isError=false){let el=$('syncStatus');if(el){el.textContent=message;el.style.color=isError?'#a12620':''}}
+function cloudHeaders(extra={}){return {'apikey':CLOUD_KEY,'Authorization':'Bearer '+(cloudSession?.access_token||CLOUD_KEY),'Content-Type':'application/json',...extra}}
+async function cloudRequest(path,options={}){let r=await fetch(CLOUD_URL+path,{...options,headers:cloudHeaders(options.headers||{})});let raw=await r.text(),body;try{body=raw?JSON.parse(raw):null}catch{body=raw}if(!r.ok)throw new Error(body?.msg||body?.message||body?.error_description||body?.details||raw||`HTTP ${r.status}`);return body}
+function showCloudUser(){let logged=!!cloudSession?.access_token;$('cloudAuthForm').classList.toggle('hidden',logged);$('cloudUser').textContent=logged?`Вход выполнен: ${cloudSession.user?.email||'менеджер'}`:'Не выполнен вход в облачную базу';}
+async function cloudLogin(){let email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;if(!email||!password){cloudMessage('Введите email и пароль менеджера.',true);return}try{cloudMessage('Выполняется вход…');let r=await fetch(CLOUD_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});let x=await r.json();if(!r.ok)throw Error(x.msg||x.message||x.error_description||'Не удалось войти');cloudSession=x;localStorage.setItem('productionorders_session',JSON.stringify(x));showCloudUser();$('cloudPassword').value='';cloudMessage('Вход выполнен. Запускаю синхронизацию…');await syncNow()}catch(e){cloudMessage('Ошибка входа: '+e.message,true)}}
+async function cloudLogout(){let old=cloudSession;cloudSession=null;localStorage.removeItem('productionorders_session');if(old?.access_token){try{await fetch(CLOUD_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:CLOUD_KEY,Authorization:'Bearer '+old.access_token}})}catch(e){}}showCloudUser();cloudMessage('Вы вышли из облака. Локальные данные сохранены.')}
+async function refreshCloudSession(force=false){if(!cloudSession?.refresh_token)return false;if(!force&&cloudSession.expires_at*1000>Date.now()+120000)return true;let r=await fetch(CLOUD_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CLOUD_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:cloudSession.refresh_token})});let y=await r.json();if(!r.ok)throw Error(y.msg||y.message||y.error_description||'Не удалось обновить сессию');cloudSession=y;localStorage.setItem('productionorders_session',JSON.stringify(y));showCloudUser();return true}
+async function restoreCloudSession(){try{let x=JSON.parse(localStorage.getItem('productionorders_session')||'null');if(x?.refresh_token){cloudSession=x;await refreshCloudSession(false);showCloudUser();return}}catch(e){}cloudSession=null;showCloudUser()}
+async function cloudRows(table,query=''){return await cloudRequest('/rest/v1/'+table+'?'+query,{method:'GET'})||[]}
+async function cloudUpsert(table,rows){if(!rows.length)return;await cloudRequest('/rest/v1/'+table,{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)})}
+async function cloudDelete(table,origin,legacy){let q=`origin_device_id=eq.${encodeURIComponent(origin)}&legacy_id=eq.${encodeURIComponent(legacy)}`;await cloudRequest('/rest/v1/'+table+'?'+q,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({deleted_at:new Date().toISOString()})})}
+async function mapping(table,localId){return await metaGet('cloud_'+table+'_'+localId)||null}
+async function saveMapping(table,localId,cloudId){await metaSet('cloud_'+table+'_'+localId,cloudId)}
+async function cloudIdentity(table,x){return {origin_device_id:await metaGet('origin_'+table+'_'+x.id)||deviceId,legacy_id:await metaGet('legacy_'+table+'_'+x.id)||x.id}}
+async function recordsToPush(table,records,mapTable,remoteTable=mapTable){let out=[],remote=await cloudRows(remoteTable,'select=id,updated_at&deleted_at=is.null'),byId=new Map(remote.map(r=>[r.id,r.updated_at]));for(let x of records){let cloudId=await mapping(mapTable,x.id),dirty=await metaGet('dirty_record_'+table+'_'+x.id);if(!cloudId){out.push(x);continue}if(dirty){let localTime=Date.parse(await metaGet('modified_record_'+table+'_'+x.id)||0),remoteTime=Date.parse(byId.get(cloudId)||0);if(remoteTime>localTime+1000){await metaSet('dirty_record_'+table+'_'+x.id,false);continue}out.push(x)}}return out}
+async function clearRecordDirty(table,records){for(let x of records)await metaSet('dirty_record_'+table+'_'+x.id,false)}
+async function mapAllLocal(records,table){let m=new Map();for(let x of records){let id=await mapping(table,x.id);if(id)m.set(Number(x.id),id)}return m}
+async function pushEntity(table,records,mapper,localTable){let rows=[];for(let x of records){let row=await mapper(x);rows.push(row)}await cloudUpsert(table,rows);if(localTable)await clearRecordDirty(localTable,records)}
+async function pushTombstones(){const pairs=[['clients','clients','clients'],['locations','locations','locations'],['products','warehouse_items','warehouse_items'],['orders','orders','orders'],['details','order_items','details']];for(let [localTable,remoteTable,mapTable] of pairs){let ids=await metaGet('deleted_'+localTable)||[];for(let id of ids){let cloudId=await mapping(mapTable,id);if(cloudId)await cloudRequest('/rest/v1/'+remoteTable+'?id=eq.'+encodeURIComponent(cloudId),{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({deleted_at:new Date().toISOString()})})}}}
+async function syncNow(){if(syncBusy)return;if(!navigator.onLine){cloudMessage('Нет интернета. Изменения остаются на устройстве и будут отправлены позже.',true);return}if(!cloudSession?.access_token){cloudMessage('Сначала войдите в аккаунт менеджера.',true);return}syncBusy=true;try{await refreshCloudSession(false);
+  cloudMessage('Синхронизация: предприятия…');let d=await data();
+  let pc=await recordsToPush('clients',d.clients,'clients');
+  await pushEntity('clients',pc,async c=>({id:await mapping('clients',c.id)||undefined,...await cloudIdentity('clients',c),name:c.name,inn:c.inn||'',phone:c.phone||''}),'clients');
+  let remoteClients=await cloudRows('clients',`select=id,legacy_id&origin_device_id=eq.${encodeURIComponent(deviceId)}&deleted_at=is.null`);for(let c of remoteClients)await saveMapping('clients',c.legacy_id,c.id);
+  let cm=await mapAllLocal(d.clients,'clients');
+  cloudMessage('Синхронизация: торговые точки и склад…');let pl=await recordsToPush('locations',d.locations,'locations');
+  await pushEntity('locations',pl,async l=>({id:await mapping('locations',l.id)||undefined,...await cloudIdentity('locations',l),client_id:cm.get(Number(l.clientId)),name:l.name,address:l.address||''}),'locations');
+  let remoteLoc=await cloudRows('locations',`select=id,legacy_id&origin_device_id=eq.${encodeURIComponent(deviceId)}&deleted_at=is.null`);for(let x of remoteLoc)await saveMapping('locations',x.legacy_id,x.id);let lm=await mapAllLocal(d.locations,'locations');
+  let pp=await recordsToPush('products',d.products,'warehouse_items');await pushEntity('warehouse_items',pp,async p=>({id:await mapping('warehouse_items',p.id)||undefined,...await cloudIdentity('warehouse_items',p),name:p.name,procurement_price:Number(p.purchasePrice||0),retail_price:Number(p.retailPrice??p.price??0),wholesale_price:Number(p.wholesalePrice??p.price??0),vat_price:Number(p.vatPrice??p.price??0)}),'products');
+  let remoteProducts=await cloudRows('warehouse_items',`select=id,legacy_id&origin_device_id=eq.${encodeURIComponent(deviceId)}&deleted_at=is.null`);for(let x of remoteProducts)await saveMapping('warehouse_items',x.legacy_id,x.id);let pm=await mapAllLocal(d.products,'warehouse_items');
+  cloudMessage('Синхронизация: заявки…');let po=await recordsToPush('orders',d.orders,'orders');await pushEntity('orders',po,async o=>({id:await mapping('orders',o.id)||undefined,...await cloudIdentity('orders',o),client_mutation_id:await metaGet('mutation_'+o.id)||await (async()=>{let v=uid();await metaSet('mutation_'+o.id,v);return v})(),order_date:o.orderDate,delivery_date:o.deliveryDate,client_id:cm.get(Number(o.clientId)),location_id:lm.get(Number(o.locationId)),status:o.status||'Новая',price_type:o.priceType||'retail',notes:o.notes||''}),'orders');
+  let remoteOrders=await cloudRows('orders',`select=id,legacy_id&origin_device_id=eq.${encodeURIComponent(deviceId)}&deleted_at=is.null`);for(let x of remoteOrders)await saveMapping('orders',x.legacy_id,x.id);let om=await mapAllLocal(d.orders,'orders');
+  let pd=await recordsToPush('details',d.details,'order_items');await pushEntity('order_items',pd,async x=>({id:await mapping('order_items',x.id)||undefined,...await cloudIdentity('order_items',x),order_id:om.get(Number(x.orderId)),warehouse_item_id:pm.get(Number(x.productId)),item_name_snapshot:x.productNameAtOrder||d.products.find(p=>p.id==x.productId)?.name||'Позиция',quantity:x.quantity||null,weight_kg:Number(x.finishedWeight||0),price_type:x.priceTypeAtOrder||d.orders.find(o=>o.id==x.orderId)?.priceType||'retail',sale_price_snapshot:Number(x.priceAtOrder||0),procurement_price_snapshot:Number(x.purchasePriceAtOrder||0)}),'details');
+  await pushTombstones();await pullCloudData();for(let s of STORE){await metaSet('dirty_'+s,false);if(s!=='sync_meta'){}await metaSet('deleted_'+s,[])}
+  cloudMessage('Синхронизация завершена: изменения отправлены и получены. Последняя проверка — '+new Date().toLocaleTimeString('ru-RU'));await refresh();
+ }catch(e){cloudMessage('Ошибка синхронизации: '+e.message+' Данные на устройстве сохранены.',true)}finally{syncBusy=false}}
+async function pullCloudData(){
+ const tables=['clients','locations','warehouse_items','orders','order_items'];
+ let rc=await cloudRows('clients','select=*&deleted_at=is.null'),rl=await cloudRows('locations','select=*&deleted_at=is.null'),rp=await cloudRows('warehouse_items','select=*&deleted_at=is.null'),ro=await cloudRows('orders','select=*&deleted_at=is.null'),ri=await cloudRows('order_items','select=*&deleted_at=is.null');
+ applyingCloud=true;try{
+  let localClients=await all('clients'),localLocations=await all('locations'),localProducts=await all('products'),localOrders=await all('orders'),localDetails=await all('details');
+  let cMap=new Map(),lMap=new Map(),pMap=new Map(),oMap=new Map();
+  for(let c of rc){let local=await metaGet('local_clients_'+c.id);if(!local&&c.origin_device_id===deviceId)local=Number(c.legacy_id);if(!local){local=await put('clients',{name:c.name,inn:c.inn||'',phone:c.phone||''});await metaSet('local_clients_'+c.id,local)}else if(!localClients.some(x=>x.id==local)){await put('clients',{id:local,name:c.name,inn:c.inn||'',phone:c.phone||''})}else if(!(await metaGet('dirty_record_clients_'+local))){await put('clients',{id:local,name:c.name,inn:c.inn||'',phone:c.phone||''})}cMap.set(c.id,local);await saveMapping('clients',local,c.id);await metaSet('origin_clients_'+local,c.origin_device_id);await metaSet('legacy_clients_'+local,c.legacy_id)}
+  for(let l of rl){let local=await metaGet('local_locations_'+l.id);if(!local&&l.origin_device_id===deviceId)local=Number(l.legacy_id);if(!local){local=await put('locations',{clientId:cMap.get(l.client_id),name:l.name,address:l.address||''});await metaSet('local_locations_'+l.id,local)}else if(!(await metaGet('dirty_record_locations_'+local))){await put('locations',{id:local,clientId:cMap.get(l.client_id),name:l.name,address:l.address||''})}lMap.set(l.id,local);await saveMapping('locations',local,l.id);await metaSet('origin_locations_'+local,l.origin_device_id);await metaSet('legacy_locations_'+local,l.legacy_id)}
+  for(let p of rp){let local=await metaGet('local_products_'+p.id);if(!local&&p.origin_device_id===deviceId)local=Number(p.legacy_id);if(!local){local=await put('products',{name:p.name,purchasePrice:p.procurement_price,retailPrice:p.retail_price,wholesalePrice:p.wholesale_price,vatPrice:p.vat_price,price:p.retail_price,raw:p.name,yield:1});await metaSet('local_products_'+p.id,local)}else if(!(await metaGet('dirty_record_products_'+local))){await put('products',{id:local,name:p.name,purchasePrice:p.procurement_price,retailPrice:p.retail_price,wholesalePrice:p.wholesale_price,vatPrice:p.vat_price,price:p.retail_price,raw:p.name,yield:1})}pMap.set(p.id,local);await saveMapping('warehouse_items',local,p.id);await metaSet('origin_warehouse_items_'+local,p.origin_device_id);await metaSet('legacy_warehouse_items_'+local,p.legacy_id)}
+  for(let o of ro){let local=await metaGet('local_orders_'+o.id);if(!local&&o.origin_device_id===deviceId)local=Number(o.legacy_id);if(!local){local=await put('orders',{orderDate:o.order_date,deliveryDate:o.delivery_date,clientId:cMap.get(o.client_id),locationId:lMap.get(o.location_id),status:o.status,priceType:o.price_type});await metaSet('local_orders_'+o.id,local)}else if(!(await metaGet('dirty_record_orders_'+local))){await put('orders',{id:local,orderDate:o.order_date,deliveryDate:o.delivery_date,clientId:cMap.get(o.client_id),locationId:lMap.get(o.location_id),status:o.status,priceType:o.price_type})}oMap.set(o.id,local);await saveMapping('orders',local,o.id);await metaSet('origin_orders_'+local,o.origin_device_id);await metaSet('legacy_orders_'+local,o.legacy_id)}
+  for(let x of ri){let local=await metaGet('local_details_'+x.id);if(!local&&x.origin_device_id===deviceId)local=Number(x.legacy_id);if(!local){local=await put('details',{orderId:oMap.get(x.order_id),productId:pMap.get(x.warehouse_item_id),quantity:x.quantity,finishedWeight:x.weight_kg,priceAtOrder:x.sale_price_snapshot,purchasePriceAtOrder:x.procurement_price_snapshot,priceTypeAtOrder:x.price_type,productNameAtOrder:x.item_name_snapshot,rawNameAtOrder:x.item_name_snapshot,yieldAtOrder:1});await metaSet('local_details_'+x.id,local)}else if(!(await metaGet('dirty_record_details_'+local))){await put('details',{id:local,orderId:oMap.get(x.order_id),productId:pMap.get(x.warehouse_item_id),quantity:x.quantity,finishedWeight:x.weight_kg,priceAtOrder:x.sale_price_snapshot,purchasePriceAtOrder:x.procurement_price_snapshot,priceTypeAtOrder:x.price_type,productNameAtOrder:x.item_name_snapshot,rawNameAtOrder:x.item_name_snapshot,yieldAtOrder:1})}await saveMapping('details',local,x.id);await metaSet('origin_order_items_'+local,x.origin_device_id);await metaSet('legacy_order_items_'+local,x.legacy_id)}
+ }finally{applyingCloud=false}}
+let autoSyncTimer=null;function scheduleAutoSync(delay=2200){if(autoSyncTimer)clearTimeout(autoSyncTimer);autoSyncTimer=setTimeout(()=>{if(cloudSession&&navigator.onLine)syncNow()},delay)}
+window.addEventListener('online',()=>{if(cloudSession)scheduleAutoSync(900)});
+window.addEventListener('focus',()=>{if(cloudSession)scheduleAutoSync(700)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudSession)scheduleAutoSync(700)});
+setInterval(()=>{if(cloudSession&&navigator.onLine&&!document.hidden)scheduleAutoSync(300)},60000);
+(async()=>{try{await openDB();await restoreCloudSession();$('dbstatus').textContent='● Локальная база доступна';await refresh();if(!$('reportDate').value)$('reportDate').value=new Date().toISOString().slice(0,10);if(cloudSession)scheduleAutoSync(1200)}catch(e){$('dbstatus').textContent='Ошибка базы данных';alert('Не удалось открыть локальную базу данных в этом браузере. Используйте актуальную версию Microsoft Edge или Google Chrome.')}})();
+</script></body></html>
